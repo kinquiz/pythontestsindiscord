@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block heading %}Overview{% endblock %}
+
+{% block content %}
+<div class="stat-grid" id="overview-stats">
+  <div class="stat-card accent-blue">
+    <div class="stat-label">Total Messages Logged</div>
+    <div class="stat-value" data-stat="messages">—</div>
+  </div>
+  <div class="stat-card accent-green">
+    <div class="stat-label">Active Servers</div>
+    <div class="stat-value" data-stat="guilds">—</div>
+  </div>
+  <div class="stat-card accent-orange">
+    <div class="stat-label">Commands Run Today</div>
+    <div class="stat-value" data-stat="commands">—</div>
+  </div>
+  <div class="stat-card accent-red">
+    <div class="stat-label">Warnings Issued</div>
+    <div class="stat-value" data-stat="warnings">—</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Bot Status</h2></div>
+  <div class="form-grid">
+    <div><div class="text-dim">Bot user</div><div id="meta-bot-user">—</div></div>
+    <div><div class="text-dim">Uptime</div><div id="meta-uptime">—</div></div>
+    <div><div class="text-dim">Gateway latency</div><div id="meta-latency">—</div></div>
+    <div><div class="text-dim">Total members</div><div id="meta-members">—</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Commands Run — Last 24 Hours</h2></div>
+  <div class="chart-wrap">
+    <canvas class="chart" id="command-history-chart"></canvas>
+  </div>
+</div>
+{% endblock %}

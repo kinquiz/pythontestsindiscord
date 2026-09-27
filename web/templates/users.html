@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block heading %}Users{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><h2>Search</h2></div>
+  <form id="users-filters" class="filters">
+    <div class="field"><label>Server ID</label><input type="text" id="users-guild-id" placeholder="Required — see Servers page"></div>
+    <div class="field"><label>Search (user ID)</label><input type="text" id="users-search" placeholder="Optional"></div>
+    <div style="align-self:end;"><button type="submit" class="btn btn-primary">Search</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Logged Users</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>User</th><th>Messages Logged</th><th>Last Seen</th><th>Actions</th></tr></thead>
+      <tbody id="users-body"><tr class="empty-row"><td colspan="4">Enter a server ID to begin.</td></tr></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

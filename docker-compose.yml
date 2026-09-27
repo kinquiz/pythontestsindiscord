@@ -1,0 +1,24 @@
+services:
+  discord-bot:
+    build: .
+    container_name: discord-bot
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    env_file:
+      - .env
+    environment:
+      DB_PATH: /data/bot.db
+      ATTACHMENTS_DIR: /data/attachments
+      # Duplicated from env_file so the required settings are visible here.
+      DASHBOARD_USERNAME: ${DASHBOARD_USERNAME}
+      DASHBOARD_PASSWORD_HASH: ${DASHBOARD_PASSWORD_HASH}
+      DASHBOARD_SECRET_KEY: ${DASHBOARD_SECRET_KEY}
+      ADMIN_ROLE_ID: ${ADMIN_ROLE_ID}
+      ALLOWED_IPS: ${ALLOWED_IPS}
+    ports:
+      # Bound to the host's LAN IP (not 0.0.0.0) so the dashboard stays LAN-only.
+      # DASHBOARD_BIND_IP must be set in .env; compose refuses to start without it.
+      - "${DASHBOARD_BIND_IP:?Set DASHBOARD_BIND_IP in .env to this host's LAN IP, e.g. 192.168.1.104}:8080:8080"
+    volumes:
+      - ./data:/data

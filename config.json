@@ -1,0 +1,24 @@
+{
+  "command_prefix": "!",
+  "log_channel_name": "logs",
+  "db_path": "bot.db",
+  "attachments_dir": "attachments",
+  "dashboard": {
+    "enabled": true,
+    "host": "0.0.0.0",
+    "port": 8080,
+    "allowed_ips": ["127.0.0.1/32", "::1/128", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]
+  },
+  "message_logging": {
+    "enabled": true,
+    "log_bot_messages": false,
+    "download_attachments": true,
+    "retention_days": 7,
+    "channel_mode": "blacklist",
+    "channel_whitelist": [],
+    "channel_blacklist": []
+  },
+  "embed_color": "0x5865F2",
+  "success_color": "0x2ECC71",
+  "error_color": "0xE74C3C"
+}

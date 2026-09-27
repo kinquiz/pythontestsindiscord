@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Servers{% endblock %}
+{% block heading %}Servers{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><h2>Connected Servers</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Server ID</th><th>Members</th><th>Quick Links</th></tr>
+      </thead>
+      <tbody id="servers-body">
+        <tr class="empty-row"><td colspan="4">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

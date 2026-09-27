@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block heading %}Settings{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><h2>Bot Configuration</h2></div>
+  <form id="settings-form">
+    <div class="form-grid">
+      <div class="field"><label>Command prefix</label><input type="text" name="command_prefix" maxlength="5"></div>
+      <div class="field"><label>Log channel name</label><input type="text" name="log_channel_name"></div>
+      <div class="field"><label>Retention (days)</label><input type="number" name="retention_days" min="1"></div>
+      <div class="field">
+        <label>Channel filter mode</label>
+        <select name="channel_mode">
+          <option value="blacklist">Blacklist (log everywhere except listed)</option>
+          <option value="whitelist">Whitelist (log only listed channels)</option>
+        </select>
+      </div>
+      <div class="field"><label>Whitelisted channel IDs</label><input type="text" name="channel_whitelist" placeholder="comma-separated"></div>
+      <div class="field"><label>Blacklisted channel IDs</label><input type="text" name="channel_blacklist" placeholder="comma-separated"></div>
+    </div>
+
+    <div class="checkbox-row" style="margin-bottom:10px;">
+      <input type="checkbox" name="enabled" id="ml-enabled"><label for="ml-enabled" style="margin:0">Message logging enabled</label>
+    </div>
+    <div class="checkbox-row" style="margin-bottom:10px;">
+      <input type="checkbox" name="log_bot_messages" id="ml-log-bots"><label for="ml-log-bots" style="margin:0">Log bot messages</label>
+    </div>
+    <div class="checkbox-row" style="margin-bottom:16px;">
+      <input type="checkbox" name="download_attachments" id="ml-download"><label for="ml-download" style="margin:0">Download attachments locally</label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Settings</button>
+    <span id="settings-status" class="text-dim" style="margin-left:10px;"></span>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Not Editable Here</h2></div>
+  <p class="text-dim">
+    The bot token, dashboard password hash, and session secret key are secrets and only
+    ever come from environment variables — rotate them via <code>.env</code> and restart
+    the container, rather than through this form.
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Message Logs{% endblock %}
+{% block heading %}Message Logs{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><h2>Search &amp; Filter</h2></div>
+  <form id="messages-filters" class="filters">
+    <div class="field"><label>Server ID</label><input type="text" name="guild_id" placeholder="Any"></div>
+    <div class="field"><label>Channel ID</label><input type="text" name="channel_id" placeholder="Any"></div>
+    <div class="field"><label>Author ID</label><input type="text" name="author_id" placeholder="Any"></div>
+    <div class="field"><label>Text contains</label><input type="text" name="q" placeholder="Search text"></div>
+    <div class="field"><label>From</label><input type="date" name="start_date"></div>
+    <div class="field"><label>To</label><input type="date" name="end_date"></div>
+    <div class="checkbox-row" style="align-self:end; margin-bottom:8px;">
+      <input type="checkbox" name="deleted_only" id="deleted_only"><label for="deleted_only" style="margin:0">Deleted only</label>
+    </div>
+    <div style="align-self:end;"><button type="submit" class="btn btn-primary">Search</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Messages</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Content</th><th>Author</th><th>Channel</th><th>Sent</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody id="messages-body">
+        <tr class="empty-row"><td colspan="6">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination">
+    <button class="btn btn-sm" id="messages-prev">Prev</button>
+    <span>Page <span id="messages-page">1</span> / <span id="messages-pages">1</span></span>
+    <button class="btn btn-sm" id="messages-next">Next</button>
+    <span>· <span id="messages-total">0</span> total</span>
+  </div>
+</div>
+{% endblock %}
