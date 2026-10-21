@@ -18,6 +18,25 @@
     "channel_whitelist": [],
     "channel_blacklist": []
   },
+  "stats_channels": {
+    "enabled": true,
+    "all_members_channel_id": null,
+    "members_channel_id": null,
+    "followers_channel_id": null,
+    "member_role_id": null,
+    "count_bots": false,
+    "update_time": "00:00",
+    "timezone": "Europe/Helsinki"
+  },
+  "twitch": {
+    "streamer_login": "",
+    "notifications_enabled": true,
+    "notification_channel_id": null,
+    "ping_role_id": null,
+    "poll_interval_seconds": 90,
+    "renotify_cooldown_minutes": 15,
+    "max_stream_age_minutes": 30
+  },
   "embed_color": "0x5865F2",
   "success_color": "0x2ECC71",
   "error_color": "0xE74C3C"

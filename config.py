@@ -1,9 +1,11 @@
 """Configuration constants: secrets from .env, non-secret settings from config.json."""
+import datetime
 import ipaddress
 import json
 import logging
 import os
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from dotenv import load_dotenv
 
@@ -73,6 +75,137 @@ def should_log_channel(channel_id: int) -> bool:
     if CHANNEL_LOG_MODE == "whitelist":
         return channel_id in CHANNEL_WHITELIST
     return channel_id not in CHANNEL_BLACKLIST
+
+
+"""
+--- Validation for the stats channels and Twitch settings ---
+
+Each parser logs a warning and falls back to the default on an invalid value instead of raising,
+so a typo in config.json can't stop the bot from starting. `name` is the dotted key for the warning.
+"""
+
+
+def _invalid(name: str, expected: str, value, default):
+    logger.warning("config.json: %s must be %s, got %r; using %r", name, expected, value, default)
+    return default
+
+
+def _section(name: str) -> dict:
+    """A top-level config.json section ({} if missing or not an object)."""
+    section = _config.get(name, {})
+    if not isinstance(section, dict):
+        return _invalid(name, "an object", section, {})
+    return section
+
+
+def _parse_bool(name: str, value, default: bool) -> bool:
+    """Accepts true/false and the strings "true"/"false" (any case)."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str) and value.strip().lower() in ("true", "false"):
+        return value.strip().lower() == "true"
+    return _invalid(name, "true or false", value, default)
+
+
+def _parse_int(name: str, value, default: int, minimum: int | None = None) -> int:
+    """Accepts whole numbers (5 or 5.0, not "5" or true); values below `minimum` are raised to it."""
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    if isinstance(value, bool) or not isinstance(value, int):
+        return _invalid(name, "a whole number", value, default)
+    if minimum is not None and value < minimum:
+        return _invalid(name, f"at least {minimum}", value, minimum)
+    return value
+
+
+def _parse_time(name: str, value, default: datetime.time) -> datetime.time:
+    """Parses "HH:MM" (24-hour clock)."""
+    try:
+        hour, minute = (int(part) for part in value.strip().split(":"))
+        return datetime.time(hour, minute)
+    except (AttributeError, TypeError, ValueError):
+        return _invalid(name, 'a time like "00:00"', value, default)
+
+
+def _parse_timezone(name: str, value, default: str) -> datetime.tzinfo:
+    """IANA time zone like "Europe/Helsinki"; UTC if even the default isn't available on this system."""
+    for candidate in (value, default):
+        try:
+            return ZoneInfo(candidate)
+        except (ZoneInfoNotFoundError, TypeError, ValueError):
+            if candidate == value:
+                _invalid(name, "a time zone like \"Europe/Helsinki\"", value, default)
+    logger.warning("config.json: time zone %r isn't available on this system; using UTC", default)
+    return datetime.timezone.utc
+
+
+def _optional_id(value, name: str = "ID") -> int | None:
+    """Discord ID from config.json (whole number or string of digits); None if empty or invalid."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    if isinstance(value, str) and value.strip().isdigit():
+        return int(value.strip())
+    return _invalid(name, "a Discord ID", value, None)
+
+
+def _optional_login(name: str, value) -> str | None:
+    """Twitch login, lowercased; None if empty or not a string."""
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str):
+        return _invalid(name, "a Twitch login", value, None)
+    return value.strip().lower() or None
+
+
+"""Stats voice channels whose names end with a live count (see cogs/stats_channels_cog.py)."""
+_stats_channels = _section("stats_channels")
+STATS_CHANNELS_ENABLED = _parse_bool("stats_channels.enabled", _stats_channels.get("enabled", True), True)
+STATS_ALL_MEMBERS_CHANNEL_ID = _optional_id(
+    _stats_channels.get("all_members_channel_id"), "stats_channels.all_members_channel_id"
+)
+STATS_MEMBERS_CHANNEL_ID = _optional_id(_stats_channels.get("members_channel_id"), "stats_channels.members_channel_id")
+STATS_FOLLOWERS_CHANNEL_ID = _optional_id(
+    _stats_channels.get("followers_channel_id"), "stats_channels.followers_channel_id"
+)
+STATS_MEMBER_ROLE_ID = _optional_id(_stats_channels.get("member_role_id"), "stats_channels.member_role_id")
+STATS_COUNT_BOTS = _parse_bool("stats_channels.count_bots", _stats_channels.get("count_bots", False), False)
+"""Daily update time in the configured time zone (tz-aware, as tasks.loop(time=...) expects)."""
+STATS_UPDATE_TIME = _parse_time(
+    "stats_channels.update_time", _stats_channels.get("update_time", "00:00"), datetime.time(0, 0)
+).replace(tzinfo=_parse_timezone(
+    "stats_channels.timezone", _stats_channels.get("timezone", "Europe/Helsinki"), "Europe/Helsinki"
+))
+
+"""
+Twitch: app credentials come only from .env; the streamer and notification
+settings come from config.json (see twitch_api.py and cogs/twitch_notifications_cog.py).
+"""
+TWITCH_CLIENT_ID = os.getenv("TWITCH_CLIENT_ID") or None
+TWITCH_CLIENT_SECRET = os.getenv("TWITCH_CLIENT_SECRET") or None
+
+_twitch = _section("twitch")
+TWITCH_STREAMER_LOGIN = _optional_login("twitch.streamer_login", _twitch.get("streamer_login"))
+TWITCH_NOTIFICATIONS_ENABLED = _parse_bool(
+    "twitch.notifications_enabled", _twitch.get("notifications_enabled", True), True
+)
+TWITCH_NOTIFICATION_CHANNEL_ID = _optional_id(
+    _twitch.get("notification_channel_id"), "twitch.notification_channel_id"
+)
+TWITCH_PING_ROLE_ID = _optional_id(_twitch.get("ping_role_id"), "twitch.ping_role_id")
+"""Helix is polled at most once a minute."""
+TWITCH_POLL_INTERVAL_SECONDS = _parse_int(
+    "twitch.poll_interval_seconds", _twitch.get("poll_interval_seconds", 90), 90, minimum=60
+)
+"""A new stream within this many minutes of the last notification isn't announced (e.g. after a dropped stream)."""
+TWITCH_RENOTIFY_COOLDOWN_MINUTES = _parse_int(
+    "twitch.renotify_cooldown_minutes", _twitch.get("renotify_cooldown_minutes", 15), 15, minimum=0
+)
+"""A stream that started longer ago than this is marked as announced without a notification."""
+TWITCH_MAX_STREAM_AGE_MINUTES = _parse_int(
+    "twitch.max_stream_age_minutes", _twitch.get("max_stream_age_minutes", 30), 30, minimum=1
+)
 
 
 """

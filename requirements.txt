@@ -3,6 +3,9 @@ discord.py>=2.4.0
 python-dotenv>=1.0.1
 aiosqlite>=0.20.0
 
+# Twitch Helix API client (already installed as a discord.py dependency)
+aiohttp>=3.9
+
 # Web dashboard: server, templates, login form parsing, password hashing, signed session cookie
 fastapi>=0.111.0
 uvicorn>=0.30.0

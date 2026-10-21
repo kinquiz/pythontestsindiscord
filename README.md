@@ -30,4 +30,6 @@ Other settings are in `config.json`.
 - All commands except `/warnings` are limited to the server owner and `ADMIN_ROLE_ID`.
 - Logs messages, edits, deletions and attachments to SQLite.
 - Can posts every moderation action to the `#logs` channel.
+- Stats voice channels: once a day the number at the end of their names is updated (all members, Member role, Twitch followers).
+- Twitch live notifications: an embed in a channel when the streamer goes live, with an optional role ping.
 - Web dashboard: stats, message search, warnings and bans, user log purge, settings editor. Access needs a login and an allowed IP.

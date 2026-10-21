@@ -1,12 +1,23 @@
-"""Shared fixtures: an isolated SQLite database and a dashboard TestClient."""
+"""Shared fixtures: an isolated SQLite database, a dashboard TestClient and a network guard."""
 import ipaddress
 from unittest.mock import MagicMock
 
+import aiohttp
 import pytest
 from fastapi.testclient import TestClient
 
 import config
 import database
+
+
+def _no_network_session(*args, **kwargs):
+    raise RuntimeError("Tests must not open real HTTP sessions; mock twitch_api._send or aiohttp.ClientSession")
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch):
+    """Fails any test that would send a real request through aiohttp (e.g. to Twitch)."""
+    monkeypatch.setattr(aiohttp, "ClientSession", _no_network_session)
 
 
 @pytest.fixture

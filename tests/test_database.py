@@ -271,3 +271,13 @@ class TestModActions:
         first = await database.log_mod_action(GUILD, "Kick", "1", None, None, 1)
         second = await database.log_mod_action(GUILD, "Kick", "1", None, None, 2)
         assert second > first
+
+
+class TestBotState:
+    async def test_missing_key_is_none(self):
+        assert await database.get_state("nothing") is None
+
+    async def test_set_then_overwrite(self):
+        await database.set_state("twitch_last_stream_id:streamer", "111")
+        await database.set_state("twitch_last_stream_id:streamer", "222")
+        assert await database.get_state("twitch_last_stream_id:streamer") == "222"

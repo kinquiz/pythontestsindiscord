@@ -64,3 +64,55 @@ async def test_empty_patch_keeps_file_content(config_file):
     before = read(config_file.path)
     await config_editor.update_settings({})
     assert read(config_file.path) == before
+
+
+NEW_SECTIONS = {
+    "stats_channels": {
+        "enabled": True,
+        "all_members_channel_id": 111,
+        "members_channel_id": "222",
+        "followers_channel_id": 333,
+        "member_role_id": 444,
+        "count_bots": True,
+        "update_time": "06:30",
+        "timezone": "Europe/Helsinki",
+    },
+    "twitch": {
+        "streamer_login": "someone",
+        "notifications_enabled": True,
+        "notification_channel_id": 555,
+        "ping_role_id": None,
+        "poll_interval_seconds": 120,
+        "renotify_cooldown_minutes": 20,
+        "max_stream_age_minutes": 45,
+    },
+}
+
+
+async def test_update_keeps_stats_and_twitch_sections(config_file):
+    config_file.path.write_text(json.dumps({**read(config_file.path), **NEW_SECTIONS}))
+
+    await config_editor.update_settings({
+        "command_prefix": "?",
+        "message_logging": {"retention_days": 3},
+        "stats_channels": {"enabled": False},
+        "twitch": {},
+    })
+
+    saved = read(config_file.path)
+    assert saved["stats_channels"] == NEW_SECTIONS["stats_channels"]
+    assert saved["twitch"] == NEW_SECTIONS["twitch"]
+    assert saved["command_prefix"] == "?"
+    assert saved["message_logging"]["retention_days"] == 3
+
+
+async def test_get_settings_doesnt_expose_new_sections(config_file):
+    config_file.path.write_text(json.dumps({**read(config_file.path), **NEW_SECTIONS}))
+    assert set(await config_editor.get_settings()) == {"command_prefix", "log_channel_name", "message_logging"}
+
+
+async def test_repeated_saves_keep_new_sections(config_file):
+    config_file.path.write_text(json.dumps({**read(config_file.path), **NEW_SECTIONS}))
+    for prefix in ("?", "!", "$"):
+        await config_editor.update_settings({"command_prefix": prefix})
+    assert {key: read(config_file.path)[key] for key in NEW_SECTIONS} == NEW_SECTIONS

@@ -27,6 +27,8 @@ EXTENSIONS = (
     "cogs.admin_cog",
     "cogs.moderation_cog",
     "cogs.message_logging_cog",
+    "cogs.stats_channels_cog",
+    "cogs.twitch_notifications_cog",
 )
 
 

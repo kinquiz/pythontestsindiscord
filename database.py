@@ -6,6 +6,7 @@ Tables:
   - messages:      rolling log of tracked messages
   - message_edits: previous content of edited messages
   - mod_actions:   append-only audit log written by utils/modlog.log_action
+  - bot_state:     small key/value store (e.g. the last announced Twitch stream)
 """
 import asyncio
 import json
@@ -80,6 +81,14 @@ async def init_db() -> None:
                 target_id INTEGER,
                 reason TEXT,
                 timestamp INTEGER NOT NULL
+            )
+            """
+        )
+        await db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS bot_state (
+                key TEXT PRIMARY KEY,
+                value TEXT
             )
             """
         )
@@ -533,3 +542,23 @@ async def count_mod_actions(
         async with db.execute(query, params) as cursor:
             row = await cursor.fetchone()
             return row[0]
+
+
+"""--- Bot state ---"""
+
+async def get_state(key: str) -> str | None:
+    async with aiosqlite.connect(DB_PATH) as db:
+        async with db.execute("SELECT value FROM bot_state WHERE key = ?", (key,)) as cursor:
+            row = await cursor.fetchone()
+            return row[0] if row else None
+
+
+async def set_state(key: str, value: str) -> None:
+    """Inserts or overwrites a state value."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute(
+            "INSERT INTO bot_state (key, value) VALUES (?, ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            (key, value),
+        )
+        await db.commit()
