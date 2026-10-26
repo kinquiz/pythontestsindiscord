@@ -1,6 +1,5 @@
 """
 Twitch Helix client shared by the stats channels and live notification Cogs.
-
 Uses an app access token (client credentials flow): cached until shortly before
 it expires and refreshed automatically on expiry or a 401 response.
 """
