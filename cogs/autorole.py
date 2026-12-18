@@ -14,56 +14,41 @@ class AutoRole(commands.Cog):
 
 @commands.Cog.listener()
 async def on_member_join(self, member: discord.Member):
-    log.info("Event triggered for %s", member)
+    log.warning("[AUTOROLE] Handler started for %s", member)
+
     if member.bot:
-        log.info("Member is a bot, skipping")
+        log.warning("[AUTOROLE] Ignored: member is a bot")
         return
-    try:
-        with open(CONFIG_PATH, encoding="utf-8") as f:
-            cfg = json.load(f).get("autorole", {})
-    except Exception:
-        log.exception("Config loading failed")
-        return
-    log.info("Config: %s", cfg)
+
+    with open(CONFIG_PATH, encoding="utf-8") as f:
+        cfg = json.load(f).get("autorole", {})
+
+    log.warning("[AUTOROLE] Config: %s", cfg)
+
     if not cfg.get("enabled"):
-        log.warning("Disabled in config")
+        log.warning("[AUTOROLE] Disabled in config")
         return
-    me = member.guild.me
-    if me is None:
-        log.error("Cannot find bot member")
-        return
-    log.info(
-        "Bot permissions: Manage Roles = %s",
-        me.guild_permissions.manage_roles
-    )
+
     roles = []
     for role_id in cfg.get("role_ids", []):
-        try:
-            role = member.guild.get_role(int(role_id))
-        except (ValueError, TypeError):
-            log.warning("Invalid role ID: %s", role_id)
-            continue
+        role = member.guild.get_role(int(role_id))
         if role is None:
-            log.error("Role not found: %s", role_id)
-            continue
-        log.info(
-            "Role found: %s | Position: %s | "
-            "Bot top position: %s",
-            role.name,
-            role.position,
-            me.top_role.position
-        )
-        roles.append(role)
+            log.warning("[AUTOROLE] Role not found: %s", role_id)
+        else:
+            log.warning("[AUTOROLE] Found role: %s (%s)", role.name, role.id)
+            roles.append(role)
+
     if not roles:
-        log.error("No valid roles")
+        log.warning("[AUTOROLE] No roles to assign")
         return
+
     try:
         await member.add_roles(*roles, reason="Autorole")
-        log.info("SUCCESS: roles assigned to %s", member)
+        log.warning("[AUTOROLE] Successfully assigned roles to %s", member)
     except discord.Forbidden:
-        log.exception("Forbidden: check permissions and role hierarchy")
+        log.exception("[AUTOROLE] Permission denied while assigning roles")
     except discord.HTTPException:
-        log.exception("Discord API error")
+        log.exception("[AUTOROLE] Discord API error")
 
 async def setup(bot: commands.Bot):
     await bot.add_cog(AutoRole(bot))
