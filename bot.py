@@ -102,20 +102,26 @@ class ModBot(commands.Bot):
 
     async def on_ready(self) -> None:
         logger.info("Logged in as %s (ID: %s)", self.user, self.user.id)
+        logger.info("Members intent: %s", self.intents.members)
+        logger.info("Connected guilds: %s", [g.name for g in self.guilds])
 
 
 bot = ModBot()
-
+@bot.listen("on_member_join")
+async def debug_member_join(member: discord.Member):
+    logger.warning(
+        "[DEBUG JOIN] EVENT RECEIVED | User: %s | Guild: %s",
+        member,
+        member.guild.name
+    )
 
 @bot.tree.error
 async def on_app_command_error(interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
     """Maps any app command error to an ephemeral error embed.
-
     Discord exceptions raised inside a command arrive wrapped in CommandInvokeError,
     so those are matched on `original`.
     """
     original = getattr(error, "original", error)
-
     if isinstance(error, checks.AdminRoleRequired):
         """Must precede the generic CheckFailure branch (it's a subclass)."""
         logger.warning("Denied /%s for %s (missing admin role)", error.command_name, interaction.user)
@@ -143,19 +149,16 @@ async def on_app_command_error(interaction: discord.Interaction, error: app_comm
     else:
         logger.exception("Unhandled app command error", exc_info=original)
         embed = error_embed("Something Went Wrong", "An unexpected error occurred while running that command.")
-
     if interaction.response.is_done():
         await interaction.followup.send(embed=embed, ephemeral=True)
     else:
         await interaction.response.send_message(embed=embed, ephemeral=True)
-
 
 async def main() -> None:
     if not config.BOT_TOKEN:
         raise RuntimeError("BOT_TOKEN is not set. Copy .env.example to .env and fill it in.")
     async with bot:
         await bot.start(config.BOT_TOKEN)
-
 
 if __name__ == "__main__":
     asyncio.run(main())
