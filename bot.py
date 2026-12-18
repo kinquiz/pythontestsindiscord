@@ -29,6 +29,7 @@ EXTENSIONS = (
     "cogs.message_logging_cog",
     "cogs.stats_channels_cog",
     "cogs.twitch_notifications_cog",
+    "cogs.autorole",
 )
 
 
