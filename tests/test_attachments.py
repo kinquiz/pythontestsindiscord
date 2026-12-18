@@ -1,3 +1,4 @@
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import discord
@@ -64,7 +65,7 @@ class TestSaveAttachments:
     async def test_downloads_into_per_message_dir(self, attachments_dir):
         records = await attachments.save_attachments(make_message(make_attachment("../a.png")))
 
-        expected_path = attachments_dir / "1" / "2" / "a.png"
+        expected_path = attachments_dir / "1" / "2" / "0_a.png"
         assert records == [{
             "filename": "../a.png",
             "url": "https://cdn.example/../a.png",
@@ -72,6 +73,14 @@ class TestSaveAttachments:
             "path": str(expected_path),
         }]
         assert expected_path.read_bytes() == b"data"
+
+    async def test_duplicate_filenames_use_distinct_storage_paths(self, attachments_dir):
+        records = await attachments.save_attachments(
+            make_message(make_attachment("same.png"), make_attachment("same.png"))
+        )
+
+        assert records[0]["path"] != records[1]["path"]
+        assert all(Path(record["path"]).read_bytes() == b"data" for record in records)
 
     async def test_failed_download_keeps_url(self, attachments_dir):
         records = await attachments.save_attachments(make_message(make_attachment(fail=True)))

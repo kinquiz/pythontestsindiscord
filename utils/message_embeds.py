@@ -24,7 +24,10 @@ def build_message_files(record: dict) -> list[discord.File]:
 
 def build_message_embed(record: dict, title: str) -> discord.Embed:
     """Embed with the message text, metadata, first image preview and a list of unavailable attachments."""
-    embed = info_embed(title, record["content"] or "*No text content*")
+    content = record["content"] or "*No text content*"
+    if len(content) > 4096:
+        content = content[:4093] + "..."
+    embed = info_embed(title, content)
     embed.add_field(name="Author", value=f"<@{record['author_id']}> (`{record['author_id']}`)", inline=True)
     embed.add_field(name="Channel", value=f"<#{record['channel_id']}>", inline=True)
     embed.add_field(name="Originally Sent", value=f"<t:{record['created_at']}:F>", inline=True)

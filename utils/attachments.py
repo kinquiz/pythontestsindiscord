@@ -37,7 +37,7 @@ async def save_attachments(message: discord.Message) -> list[dict]:
     target_dir = await _attachment_dir_for(message.channel.id, message.id) if config.DOWNLOAD_ATTACHMENTS else None
 
     records = []
-    for attachment in message.attachments:
+    for index, attachment in enumerate(message.attachments):
         record = {
             "filename": attachment.filename,
             "url": attachment.url,
@@ -45,7 +45,8 @@ async def save_attachments(message: discord.Message) -> list[dict]:
             "path": None,
         }
         if target_dir is not None:
-            local_path = target_dir / _safe_filename(attachment.filename)
+            # Multiple uploads may share a filename; keep each stored payload distinct.
+            local_path = target_dir / f"{index}_{_safe_filename(attachment.filename)}"
             try:
                 await attachment.save(local_path)
                 record["path"] = str(local_path)

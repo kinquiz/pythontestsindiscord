@@ -78,11 +78,16 @@ class ModBot(commands.Bot):
             logger.info("Synced global commands (can take up to an hour to appear)")
 
         if config.DASHBOARD_ENABLED:
-            if not config.DASHBOARD_PASSWORD_HASH or not config.DASHBOARD_SECRET_KEY:
+            if (
+                not config.DASHBOARD_PASSWORD_HASH
+                or not config.DASHBOARD_SECRET_KEY
+                or len(config.DASHBOARD_SECRET_KEY.encode("utf-8")) < 32
+            ):
                 logger.error(
-                    "Dashboard is enabled but DASHBOARD_PASSWORD_HASH and/or "
-                    "DASHBOARD_SECRET_KEY are not set in .env — skipping dashboard "
-                    "startup. Run `python -m web.hash_password` to generate a hash."
+                    "Dashboard is enabled but credentials are missing or DASHBOARD_SECRET_KEY "
+                    "is shorter than 32 bytes — skipping dashboard startup. Run "
+                    "`python -m web.hash_password` to generate a password hash and set a "
+                    "random session key of at least 32 bytes."
                 )
             else:
                 self.loop.create_task(self._start_dashboard())
@@ -107,13 +112,7 @@ class ModBot(commands.Bot):
 
 
 bot = ModBot()
-@bot.listen("on_member_join")
-async def debug_member_join(member: discord.Member):
-    logger.warning(
-        "[DEBUG JOIN] EVENT RECEIVED | User: %s | Guild: %s",
-        member,
-        member.guild.name
-    )
+
 
 @bot.tree.error
 async def on_app_command_error(interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:

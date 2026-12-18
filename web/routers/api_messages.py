@@ -12,12 +12,20 @@ from web.deps import DashboardActor, get_bot, require_login_api
 router = APIRouter()
 
 
-def _to_ts(date_str: str | None) -> int | None:
+def _to_ts(date_str: str | None, *, end_of_day: bool = False) -> int | None:
     """ISO date/datetime (treated as UTC) -> unix timestamp; None if empty or invalid."""
     if not date_str:
         return None
     try:
-        return int(datetime.fromisoformat(date_str).replace(tzinfo=timezone.utc).timestamp())
+        parsed = datetime.fromisoformat(date_str)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        else:
+            parsed = parsed.astimezone(timezone.utc)
+        # A date-only upper bound includes the entire UTC calendar day.
+        if end_of_day and len(date_str) == 10:
+            parsed = parsed.replace(hour=23, minute=59, second=59)
+        return int(parsed.timestamp())
     except ValueError:
         return None
 
@@ -44,7 +52,7 @@ async def list_messages(
         query_text=q,
         deleted_only=deleted_only,
         start_ts=_to_ts(start_date),
-        end_ts=_to_ts(end_date),
+        end_ts=_to_ts(end_date, end_of_day=True),
     )
 
     total = await database.count_messages_filtered(**filters)

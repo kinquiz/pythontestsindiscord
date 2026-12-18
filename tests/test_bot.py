@@ -156,6 +156,18 @@ class TestSetupHook:
 
         start_dashboard.assert_not_called()
 
+    async def test_dashboard_skipped_with_short_session_key(self, startup, monkeypatch):
+        monkeypatch.setattr(bot_module.config, "GUILD_ID", None)
+        monkeypatch.setattr(bot_module.config, "DASHBOARD_ENABLED", True)
+        monkeypatch.setattr(bot_module.config, "DASHBOARD_PASSWORD_HASH", "configured")
+        monkeypatch.setattr(bot_module.config, "DASHBOARD_SECRET_KEY", "too-short")
+        start_dashboard = MagicMock()
+        monkeypatch.setattr(bot_module.ModBot, "_start_dashboard", start_dashboard)
+
+        await bot_module.bot.setup_hook()
+
+        start_dashboard.assert_not_called()
+
 
 async def test_main_requires_token(monkeypatch):
     monkeypatch.setattr(bot_module.config, "BOT_TOKEN", None)

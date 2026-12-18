@@ -55,6 +55,14 @@ def test_update_rejects_invalid_values(api_client, editor, message_logging, erro
     editor.update_settings.assert_not_awaited()
 
 
+def test_update_rejects_non_object_message_logging(api_client, editor):
+    response = api_client.put("/api/config", json={"message_logging": None})
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "message_logging must be an object"
+    editor.update_settings.assert_not_awaited()
+
+
 def test_update_without_message_logging_is_passed_through(api_client, editor):
     assert api_client.put("/api/config", json={"log_channel_name": "audit"}).status_code == 200
     editor.update_settings.assert_awaited_once_with({"log_channel_name": "audit"})

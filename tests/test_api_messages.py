@@ -47,6 +47,12 @@ class TestToTs:
     def test_datetime(self):
         assert api_messages._to_ts("2024-01-01T00:01:00") == 1704067260
 
+    def test_offset_datetime_is_converted_to_utc(self):
+        assert api_messages._to_ts("2024-01-01T00:00:00+02:00") == 1704060000
+
+    def test_date_only_end_includes_the_full_day(self):
+        assert api_messages._to_ts("2024-01-01", end_of_day=True) == 1704153599
+
     @pytest.mark.parametrize("value", [None, "", "yesterday"])
     def test_empty_or_invalid(self, value):
         assert api_messages._to_ts(value) is None

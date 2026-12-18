@@ -18,6 +18,8 @@ async def get_settings(user: str = Depends(require_login_api)):
 async def update_settings(patch: dict = Body(...), user: str = Depends(require_login_api)):
     """Validates and normalizes message_logging fields (400 on bad input), then saves."""
     message_logging = patch.get("message_logging")
+    if "message_logging" in patch and not isinstance(message_logging, dict):
+        raise HTTPException(status_code=400, detail="message_logging must be an object")
     if isinstance(message_logging, dict):
         if "retention_days" in message_logging:
             try:

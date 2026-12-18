@@ -59,6 +59,12 @@ class TestBuildMessageEmbed:
     def test_empty_content_placeholder(self):
         assert build_message_embed(make_record(content=""), "T").description == "*No text content*"
 
+    def test_long_content_is_limited_to_discord_embed_description_size(self):
+        embed = build_message_embed(make_record(content="x" * 5000), "T")
+
+        assert len(embed.description) == 4096
+        assert embed.description.endswith("...")
+
     def test_edited_and_deleted_fields(self):
         embed = build_message_embed(make_record(edited_at=1, deleted_at=2), "T")
         assert "Last Edited" in field_names(embed)
